@@ -1,11 +1,3 @@
-parameter "Worker Pool" {
-    display_settings = {
-        Octopus.ControlType = "WorkerPool"
-    }
-    help_text = ""
-    label = ""
-}
-
 parameter "Package" {
     display_settings = {
         Octopus.ControlType = "Package"
@@ -30,12 +22,10 @@ parameter "Target Tags" {
     label = ""
 }
 
-parameter "Set Worker Pool" {
+parameter "template.sbom.workerpool" {
     display_settings = {
-        Octopus.ControlType = "SingleLineText"
+        Octopus.ControlType = "WorkerPool"
     }
     help_text = ""
-    label = ""
-
-    value "" {}
+    label = "SBOM worker pool"
 }
