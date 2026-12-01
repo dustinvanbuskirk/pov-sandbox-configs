@@ -29,3 +29,13 @@ parameter "Target Tags" {
     help_text = ""
     label = ""
 }
+
+parameter "Set Worker Pool" {
+    display_settings = {
+        Octopus.ControlType = "SingleLineText"
+    }
+    help_text = ""
+    label = ""
+
+    value "" {}
+}
