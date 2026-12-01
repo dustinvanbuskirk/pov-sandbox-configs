@@ -6,7 +6,7 @@ icon {
     id = "shield-check"
 }
 
-parameter "Worker Pool" {
+parameter "Template.Verify.WorkerPool" {
     display_settings = {
         Octopus.ControlType = "WorkerPool"
     }
@@ -337,6 +337,6 @@ step "run-a-script" {
             Octopus.Action.Script.ScriptSource = "Inline"
             Octopus.Action.Script.Syntax = "Bash"
         }
-        worker_pool_variable = "#{Worker Pool}"
+        worker_pool_variable = "#{Template.Verify.WorkerPool}"
     }
 }
