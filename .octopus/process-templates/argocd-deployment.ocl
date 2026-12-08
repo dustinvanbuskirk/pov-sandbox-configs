@@ -30,25 +30,12 @@ parameter "ArgoCD Tenant Tags" {
     label = ""
 }
 
-parameter "Target Tags" {
+parameter "Template Target Tags" {
     display_settings = {
         Octopus.ControlType = "TargetTags"
     }
     help_text = ""
     label = ""
-}
-
-step "manual-intervention-required" {
-    name = "Manual Intervention Required"
-
-    action {
-        action_type = "Octopus.Manual"
-        properties = {
-            Octopus.Action.Manual.BlockConcurrentDeployments = "False"
-            Octopus.Action.Manual.Instructions = "Find Approver, Octopus Manager"
-            Octopus.Action.Manual.ResponsibleTeamIds = "global/octopus-managers"
-        }
-    }
 }
 
 step "update-argo-cd-application-image-tags" {
@@ -60,8 +47,9 @@ step "update-argo-cd-application-image-tags" {
         properties = {
             Octopus.Action.ArgoCD.CommitMessageSummary = "Octopus Deploy updated image versions"
             Octopus.Action.ArgoCD.CommitMethod = "DirectCommit"
+            Octopus.Action.ArgoCD.PushRetryAttempts = "10"
             Octopus.Action.ArgoCD.StepVerificationMethod = "CommitCreated"
-            Octopus.Action.ArgoCD.Sync.Mode = "Disabled"
+            Octopus.Action.ArgoCD.Sync.Mode = "AllEnvironments"
             Octopus.Action.AutoRetry.MaximumCount = "3"
             Octopus.Action.AutoRetry.MinimumBackoff = "15"
         }
