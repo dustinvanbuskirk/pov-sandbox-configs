@@ -38,22 +38,6 @@ parameter "IngressName" {
     label = ""
 }
 
-parameter "Tenant Tags" {
-    display_settings = {
-        Octopus.ControlType = "TenantTags"
-    }
-    help_text = ""
-    label = ""
-}
-
-parameter "Target Tags" {
-    display_settings = {
-        Octopus.ControlType = "TargetTags"
-    }
-    help_text = ""
-    label = ""
-}
-
 parameter "Rollout.PostVerifyWaitSeconds" {
     display_settings = {
         Octopus.ControlType = "SingleLineText"
@@ -90,6 +74,14 @@ parameter "Rollout.MaxRetries" {
 parameter "ReleaseNumber" {
     display_settings = {
         Octopus.ControlType = "SingleLineText"
+    }
+    help_text = ""
+    label = ""
+}
+
+parameter "Template Target Tags" {
+    display_settings = {
+        Octopus.ControlType = "TargetTags"
     }
     help_text = ""
     label = ""
@@ -302,7 +294,7 @@ step "wait-for-argocd-to-sync-release" {
 step "argo-rollouts-promote-20" {
     name = "Argo - Rollouts Promote (20%)"
     properties = {
-        Octopus.Action.TargetRoles = "#{Target Tags}"
+        Octopus.Action.TargetRoles = "#{Template Target Tags}"
     }
 
     action {
@@ -1086,7 +1078,7 @@ step "wait-for-traffic-shift-and-testing-to-complete" {
 step "argo-rollouts-promote-40" {
     name = "Argo - Rollouts Promote (40%)"
     properties = {
-        Octopus.Action.TargetRoles = "#{Target Tags}"
+        Octopus.Action.TargetRoles = "#{Template Target Tags}"
     }
 
     action {
@@ -1307,7 +1299,7 @@ step "argo-rollouts-promote-40" {
 step "argo-rollouts-promote-60" {
     name = "Argo - Rollouts Promote (60%)"
     properties = {
-        Octopus.Action.TargetRoles = "#{Target Tags}"
+        Octopus.Action.TargetRoles = "#{Template Target Tags}"
     }
 
     action {
@@ -1528,7 +1520,7 @@ step "argo-rollouts-promote-60" {
 step "argo-rollouts-promote-80" {
     name = "Argo - Rollouts Promote (80%)"
     properties = {
-        Octopus.Action.TargetRoles = "#{Target Tags}"
+        Octopus.Action.TargetRoles = "#{Template Target Tags}"
     }
 
     action {
@@ -1749,7 +1741,7 @@ step "argo-rollouts-promote-80" {
 step "argo-rollouts-promote-100" {
     name = "Argo - Rollouts Promote (100%)"
     properties = {
-        Octopus.Action.TargetRoles = "#{Target Tags}"
+        Octopus.Action.TargetRoles = "#{Template Target Tags}"
     }
 
     action {
