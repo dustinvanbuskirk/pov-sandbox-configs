@@ -1,49 +1,56 @@
 name = "Verify Build Artifacts Required"
-description = "Requires the Process Template Deploy Process - Verify Build Artifacts for all deployments"
-ViolationReason = "Deploy Process - Verify Build Artifacts is required on all deployments to K8s"
-
-scope {
-    rego = <<-EOT
-        # The package name MUST match the file name that is stored in git. The file name should be verify_build_artifacts_required.ocl
-        package verify_build_artifacts_required 
-
-            default evaluate := false
-
-        # Only run this policy for deployments in the projects in the Project Group Kubernetes
-            evaluate := true if {
-            input.ProjectGroup.Slug == "kubernetes" 
-            not input.Runbook           
-        }
-    EOT
-}
+description = "Requires the Verify Build Artifacts process template on all DVB-FinTech deployments"
+violation_action = "block"
+violation_reason = "The Verify Build Artifacts process template is required on all deployments"
 
 conditions {
     rego = <<-EOT
-        # The package name MUST match the file name that is stored in git. The file name should be verify_build_artifacts_required.ocl 
-        package verify_build_artifacts_required
+            package verify_build_artifacts_required
 
-        # Assume all evaluations will fail
-        default result := {"allowed": false}
+            import future.keywords.in
+            import future.keywords.if
 
-        result := {"allowed": true} if {
-            some step in input.Steps
-            # Match using the source.SlugOrId
-            step.Source.SlugOrId == "deploy-process-verify-build-artifacts" 
-            # Ensure the step is enabled - if it is not then fail it.
-            step.Enabled == true           
-            not verify_build_artifacts_skipped
-        }
+            default result := {"allowed": false}
 
-        result := {"allowed": false, "Reason": "The Process Template Deploy Process - Verify Build Artifacts is required and cannot be skipped for a deployment to K8s to any environment."} if {
-            verify_build_artifacts_skipped
-        }
+            # All steps that come from the required process template
+            template_steps := [step |
+                some step in input.Steps
+                step.Source.Type == "Process Template"
+                step.Source.SlugOrId == "verify-build-artifacts"
+            ]
 
-        verify_build_artifacts_skipped if {
-            # Fail the evaluation if the user elects to skip the Process Template when creating the deployment
-            some step in input.Steps
-            step.Id in input.SkippedSteps
-            step.Source.SlugOrId == "deploy-process-verify-build-artifacts"
-        }
-    EOT
+            # The user elected to skip the template when creating the deployment
+            skipped if {
+                some step in template_steps
+                step.Id in input.SkippedSteps
+            }
 
+            result := {"allowed": true} if {
+                count(template_steps) > 0
+                every step in template_steps {
+                    step.Enabled
+                }
+                not skipped
+            }
+
+            result := {"allowed": false, "Reason": "The Verify Build Artifacts process template is required and cannot be skipped."} if {
+                skipped
+            }
+            EOT
+}
+
+scope {
+    rego = <<-EOT
+            package verify_build_artifacts_required
+
+            import future.keywords.if
+
+            default evaluate := false
+
+            # All deployments (not runbook runs) in the DVB-FinTech space
+            evaluate if {
+                input.Space.Name == "DVB-FinTech"
+                not input.Runbook
+            }
+            EOT
 }
